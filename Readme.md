@@ -230,6 +230,12 @@ The best model is Logistic Regression, with an accuracy of **99.40%**.
 
 ---
 
+## Credits
+
+Dataset: [Fake News Detection Dataset - Kaggle](https://www.kaggle.com/datasets/bhavikjikadara/fake-news-detection)
+
+---
+
 # Version française
 
 ## Détection de fake news avec R

@@ -276,7 +276,7 @@ and as
 ## License
 
 [MIT](LICENSE) © 2026 Alban Gerschheimer. The dataset in `data/` keeps its own
-Kaggle terms.
+Kaggle terms — see [DATA_LICENSE.md](DATA_LICENSE.md).
 
 ---
 
@@ -541,4 +541,4 @@ et sous
 ## Licence
 
 [MIT](LICENSE) © 2026 Alban Gerschheimer. Le dataset de `data/` conserve ses
-propres conditions Kaggle.
+propres conditions Kaggle — voir [DATA_LICENSE.md](DATA_LICENSE.md).

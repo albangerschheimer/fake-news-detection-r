@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The files in data/ come from the "Fake and real news dataset" published on
-Kaggle (https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset)
-and remain subject to their own terms. The MIT license above covers the code
-and documentation in this repository.

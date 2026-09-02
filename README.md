@@ -1,9 +1,19 @@
+<div align="center">
+
 # Fake News Detection Using R
 
-## Language / Langue
+**Classifying news articles as FAKE or REAL with TF-IDF and two R models.**
 
-- [English](#english-version)
-- [Français](#version-française)
+[![CI](https://github.com/albangerschheimer/fake-news-detection-r/actions/workflows/ci.yml/badge.svg)](https://github.com/albangerschheimer/fake-news-detection-r/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![R](https://img.shields.io/badge/R-4.0%2B-276DC3.svg)](https://www.r-project.org/)
+[![Articles](https://img.shields.io/badge/dataset-44%2C898%20articles-lightgrey.svg)](#dataset)
+
+**Language / Langue — [English](#english-version) · [Français](#version-française)**
+
+![Class distribution](figures/class_distribution.png)
+
+</div>
 
 ---
 
@@ -46,15 +56,24 @@ Fake.csv -> FAKE
 True.csv -> REAL
 ```
 
-The dataset is not included in this repository.
-
-To run the project, download the dataset from Kaggle and place the files inside a `data/` folder:
+Both files are committed in this repository, so the project runs straight after
+a clone — no Kaggle download needed:
 
 ```text
 data/
-├── Fake.csv
-└── True.csv
+├── Fake.csv     23,481 articles
+└── True.csv     21,417 articles
 ```
+
+Together they hold **44,898 articles**. Note that `data/` weighs about 110 MB,
+which makes the clone slow on a poor connection.
+
+#### Data quality
+
+The raw dataset is not perfectly clean: **630 rows in `Fake.csv` and 1 row in
+`True.csv` carry a title but an empty body.** They become empty documents in the
+term-document matrix. `tests/test_data.R` pins those counts, so a silent change
+to the data gets noticed.
 
 ---
 
@@ -68,6 +87,8 @@ fake-news-detection-r/
 ├── figures/
 │   ├── class_distribution.png
 │   └── model_comparison.png
+├── tests/
+│   └── test_data.R
 ├── fake-news-detector.R
 ├── README.md
 └── .gitignore
@@ -196,11 +217,26 @@ install.packages("e1071")
 install.packages("glmnet")
 ```
 
-Then run the script:
+Then run the script from the repository root:
 
 ```r
 source("fake-news-detector.R")
 ```
+
+It samples 5,000 articles (`set.seed(123)`), builds the TF-IDF matrix, trains
+both models and writes the figures into `figures/`.
+
+### Checks
+
+Fast checks that need no modelling packages — this is what CI runs on every push:
+
+```bash
+Rscript tests/test_data.R
+```
+
+They verify that the script still parses, that every `read.csv()` path resolves
+with the exact capitalisation used in the code (a mismatch breaks on Linux while
+passing on macOS), and that the dataset still has its expected shape.
 
 ---
 
@@ -232,7 +268,15 @@ The best model is Logistic Regression, with an accuracy of **99.40%**.
 
 ## Credits
 
-Dataset: [Fake News Detection Dataset - Kaggle](https://www.kaggle.com/datasets/bhavikjikadara/fake-news-detection)
+Dataset: the ISOT **Fake and Real News Dataset**, published on Kaggle as
+[Fake News Detection Dataset](https://www.kaggle.com/datasets/bhavikjikadara/fake-news-detection)
+and as
+[fake-and-real-news-dataset](https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset).
+
+## License
+
+[MIT](LICENSE) © 2026 Alban Gerschheimer. The dataset in `data/` keeps its own
+Kaggle terms.
 
 ---
 
@@ -275,15 +319,24 @@ Fake.csv -> FAKE
 True.csv -> REAL
 ```
 
-Le dataset n’est pas inclus dans ce repository.
-
-Pour exécuter le projet, il faut télécharger le dataset depuis Kaggle et placer les fichiers dans un dossier `data/` :
+Les deux fichiers sont versionnés dans ce repository : le projet tourne
+directement après un clone, sans téléchargement Kaggle.
 
 ```text
 data/
-├── Fake.csv
-└── True.csv
+├── Fake.csv     23 481 articles
+└── True.csv     21 417 articles
 ```
+
+Soit **44 898 articles** au total. À noter : `data/` pèse environ 110 Mo, ce qui
+rend le clone lent sur une mauvaise connexion.
+
+#### Qualité des données
+
+Le dataset brut n'est pas parfaitement propre : **630 lignes de `Fake.csv` et
+1 ligne de `True.csv` ont un titre mais un corps vide.** Elles deviennent des
+documents vides dans la matrice terme-document. `tests/test_data.R` fige ces
+comptes, pour qu'un changement silencieux des données soit repéré.
 
 ---
 
@@ -297,6 +350,8 @@ fake-news-detection-r/
 ├── figures/
 │   ├── class_distribution.png
 │   └── model_comparison.png
+├── tests/
+│   └── test_data.R
 ├── fake-news-detector.R
 ├── README.md
 └── .gitignore
@@ -425,11 +480,28 @@ install.packages("e1071")
 install.packages("glmnet")
 ```
 
-Puis exécuter le script :
+Puis exécuter le script depuis la racine du repository :
 
 ```r
 source("fake-news-detector.R")
 ```
+
+Il échantillonne 5 000 articles (`set.seed(123)`), construit la matrice TF-IDF,
+entraîne les deux modèles et écrit les figures dans `figures/`.
+
+### Vérifications
+
+Des vérifications rapides, sans les packages de modélisation — c'est ce que la CI
+exécute à chaque push :
+
+```bash
+Rscript tests/test_data.R
+```
+
+Elles contrôlent que le script se parse toujours, que chaque chemin `read.csv()`
+existe avec exactement la casse utilisée dans le code (une différence casse le
+projet sous Linux tout en passant sous macOS), et que le dataset a toujours la
+forme attendue.
 
 ---
 
@@ -456,3 +528,17 @@ Balanced Accuracy: 90.80%
 Ce projet montre qu’une représentation TF-IDF combinée à des modèles de machine learning permet de classifier des articles fake et real avec de bonnes performances sur le dataset utilisé.
 
 Le meilleur modèle est la régression logistique, avec une accuracy de **99.40%**.
+
+---
+
+## Crédits
+
+Dataset : le **Fake and Real News Dataset** de l'ISOT, publié sur Kaggle sous
+[Fake News Detection Dataset](https://www.kaggle.com/datasets/bhavikjikadara/fake-news-detection)
+et sous
+[fake-and-real-news-dataset](https://www.kaggle.com/datasets/clmentbisaillon/fake-and-real-news-dataset).
+
+## Licence
+
+[MIT](LICENSE) © 2026 Alban Gerschheimer. Le dataset de `data/` conserve ses
+propres conditions Kaggle.

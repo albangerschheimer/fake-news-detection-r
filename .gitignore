@@ -1,4 +1,16 @@
-.Rproj.user
+# RStudio
+.Rproj.user/
 .Rhistory
 .RData
 .Ruserdata
+
+# R output
+*.Rout
+.Rapp.history
+
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/

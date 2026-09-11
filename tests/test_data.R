@@ -1,71 +1,50 @@
 #!/usr/bin/env Rscript
-# Fast checks that run without the modelling stack.
-#
-# They catch the failures that actually bite: a script that no longer parses,
-# and data paths that only resolve on a case-insensitive filesystem (macOS,
-# Windows) while breaking on Linux.
-#
-#   Rscript tests/test_data.R
+# Quick checks on the script + data, no model needed.
+# Run from project root: Rscript tests/test_data.R
 
-failures <- 0
+n_fail <- 0
 
-check <- function(label, expr) {
-  ok <- isTRUE(tryCatch(expr, error = function(e) {
-    message("    ", conditionMessage(e))
+check <- function(name, expr) {
+  ok <- tryCatch(isTRUE(expr), error = function(e) {
+    message("  error: ", conditionMessage(e))
     FALSE
-  }))
-  cat(if (ok) "PASS  " else "FAIL  ", label, "\n", sep = "")
-  if (!ok) failures <<- failures + 1
-  invisible(ok)
+  })
+  cat(if (ok) "ok  " else "FAIL", name, "\n")
+  if (!ok) n_fail <<- n_fail + 1
 }
 
-cat("Analysis script\n")
+## script
+check("script parses", { parse("fake-news-detector.R"); TRUE })
 
-check("fake-news-detector.R parses", {
-  invisible(parse("fake-news-detector.R"))
-  TRUE
-})
 
-# Every read.csv path in the script must exist exactly as written, with the
-# same capitalisation. On Linux a mismatch is a hard error.
-script <- readLines("fake-news-detector.R", warn = FALSE)
-paths <- regmatches(script, gregexpr('(?<=read\\.csv\\(")[^"]+', script, perl = TRUE))
-paths <- unique(unlist(paths))
+src <- readLines("fake-news-detector.R", warn = FALSE)
+paths <- unique(unlist(regmatches(src, gregexpr('(?<=read\\.csv\\(")[^"]+', src, perl = TRUE))))
 
-check("the script reads at least one data file", length(paths) > 0)
-
-for (path in paths) {
-  check(paste0("`", path, "` exists with that exact case"), path %in% list.files(
-    dirname(path), full.names = TRUE
-  ) || path %in% file.path(dirname(path), list.files(dirname(path))))
+check("found read.csv calls", length(paths) > 0)
+for (p in paths) {
+  check(paste("case matches:", p), basename(p) %in% list.files(dirname(p)))
 }
 
-cat("\nDataset\n")
-
-expected_columns <- c("title", "text", "subject", "date")
-
+## data
+cols <- c("title", "text", "subject", "date")
 fake <- read.csv("data/Fake.csv", stringsAsFactors = FALSE)
 true <- read.csv("data/True.csv", stringsAsFactors = FALSE)
 
-check("Fake.csv has the expected columns", identical(names(fake), expected_columns))
-check("True.csv has the expected columns", identical(names(true), expected_columns))
-check("Fake.csv has 23,481 articles", nrow(fake) == 23481L)
-check("True.csv has 21,417 articles", nrow(true) == 21417L)
-check("no missing values in the text column", !any(is.na(fake$text), is.na(true$text)))
-check("the two sets total 44,898 articles", nrow(fake) + nrow(true) == 44898L)
+check("Fake.csv columns", identical(names(fake), cols))
+check("True.csv columns", identical(names(true), cols))
+check("Fake.csv: 23481 rows", nrow(fake) == 23481)
+check("True.csv: 21417 rows", nrow(true) == 21417)
+check("no NA in text", !anyNA(fake$text) && !anyNA(true$text))
 
-# Known data-quality issue, documented in the README: a batch of Fake.csv rows
-# carries a title but an empty body. Pinning the count means a silent change to
-# the data is noticed.
-empty_fake <- sum(!nzchar(trimws(fake$text)))
-empty_true <- sum(!nzchar(trimws(true$text)))
-cat("      (empty bodies: ", empty_fake, " fake, ", empty_true, " real)\n", sep = "")
-check("630 empty bodies in Fake.csv", empty_fake == 630L)
-check("1 empty body in True.csv", empty_true == 1L)
+# some fake articles have a title but empty text (see README)
+# if these counts change, the csv changed
+empty_fake <- sum(trimws(fake$text) == "")
+empty_true <- sum(trimws(true$text) == "")
+check("630 empty texts in Fake.csv", empty_fake == 630)
+check("1 empty text in True.csv", empty_true == 1)
 
-cat("\n")
-if (failures > 0) {
-  cat(failures, "check(s) failed\n")
+if (n_fail > 0) {
+  cat("\n", n_fail, " check(s) failed\n", sep = "")
   quit(status = 1)
 }
-cat("All checks passed\n")
+cat("\nall good\n")
